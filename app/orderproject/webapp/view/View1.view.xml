@@ -1,0 +1,212 @@
+<mvc:View
+    controllerName="orderproject.controller.View1"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Page title="Customer Order Wizard">
+        <content>
+
+            <!-- ================== -->
+            <!-- WIZARD -->
+            <!-- ================== -->
+            <Wizard id="customerWizard"
+    showNextButton="true" 
+    renderMode="Page"
+    >
+
+                <!-- STEP 1 : CUSTOMER -->
+                <WizardStep id="stepCustomer" title="Customer Details">
+            <Button
+            text="Create new Customer"
+            type="Emphasized"
+            press="onOpenCreateDialog"
+            class="sapUiSmallMarginTop"
+            />
+    <VBox class="sapUiSmallMargin">
+
+        <Table
+            id="wizardCustomerTable"
+            mode="SingleSelectLeft"
+            items="{/Customer}"
+            selectionChange="onCustomerSelectionChange"
+            class="sapUiSmallMarginBottom">
+
+            <columns>
+                <Column><Text text="ID"/></Column>
+                <Column><Text text="Name"/></Column>
+                <Column><Text text="Phone"/></Column>
+                <Column><Text text="Email"/></Column>
+                <Column><Text text="Address"/></Column>
+
+            </columns>
+
+            <items>
+                <ColumnListItem>
+                    <cells>
+                        <Text text="{ID}"/>
+                        <Text text="{name}"/>
+                        <Text text="{phone}"/>
+                        <Text text="{email}"/>
+                        <Text text="{address}"/>
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
+    </VBox>
+
+</WizardStep>
+
+                <!-- STEP 2 : ORDER -->
+                <WizardStep id="stepOrder" title="Order Details">
+    <VBox class="sapUiSmallMargin">
+
+        <Label text="Order ID"/>
+        <Input value="{orderData>/oID}" editable="false"/>
+
+        <Label text="Customer ID"/>
+        <Input value="{selectedCustomer>/ID}" editable="false"/>
+
+        <Label text="Order Date" required="true"/>
+        <DateTimePicker value="{orderData>/date}" change="onOrderFieldChange"  />
+
+        <Label text="Amount" required="true"/>
+        <Input type="Number" value="{orderData>/amount}" change="onOrderFieldChange" />
+
+        <!-- <Label text="Status"/>
+        <Select selectedKey="{orderData>/status}">
+            <core:Item key="Pending" text="Pending"/>
+            <core:Item key="Completed" text="Completed"/>
+            <core:Item key="Cancelled" text="Cancelled"/>
+        </Select> -->
+
+        </VBox>
+    </WizardStep>
+
+
+                <!-- STEP 3 : PAYMENT -->
+                <WizardStep id="stepPayment" title="Payment Details">
+    <VBox class="sapUiSmallMargin">
+
+        <Label text="Order ID"/>
+        <!-- SAME orderData MODEL -->
+        <Input value="{orderData>/oID}" editable="false"/>
+
+        <Label text="Payment Method" required="true"/>
+        <Select selectedKey="{paymentData>/paymentMethod}" change="onPaymentFieldChange">
+            <core:Item key="Cash" text="Cash"/>
+            <core:Item key="UPI" text="UPI"/>
+            <core:Item key="CARD" text="CARD"/>
+        </Select>
+
+        <Label text="Payment Date"/>
+        <DateTimePicker value="{paymentData>/paymentDate}" change="onPaymentFieldChange"/>
+
+        <Label text="Amount"/>
+        <Input type="Number" value="{orderData>/amount}" editable="false"/>
+
+    </VBox>
+    </WizardStep>
+
+                <!-- STEP 4 : SUMMARY -->
+                <WizardStep id="stepSummary" title="Review and Submit">
+
+                     <VBox class="sapUiSmallMargin">
+
+        <Title text="Customer Summary" level="H3"/>
+        <Text text="ID: {selectedCustomer>/ID}"/>
+        <Text text="Name: {selectedCustomer>/name}"/>
+        <Text text="Phone: {selectedCustomer>/phone}"/>
+        <Text text="Email: {selectedCustomer>/email}"/>
+        <Text text="Address: {selectedCustomer>/address}"/>
+
+        <Title text="Order Summary" level="H3" class="sapUiSmallMarginTop"/>
+        <Text text="Order ID: {orderData>/oID}"/>
+        <Text text="Date: {orderData>/date}"/> 
+        <Text text="Amount: {orderData>/amount}"/>
+
+
+        <Title text="Payment Summary" level="H3" class="sapUiSmallMarginTop"/>
+        <Text text="Payment Date: {paymentData>/paymentDate}"/>
+        <Text text="Payment Method: {paymentData>/paymentMethod}"/>
+        <Text text="Amount: {orderData>/amount}"/>
+
+        <ToolbarSpacer />
+
+        <!-- BUTTONS RIGHT BOTTOM -->
+        <HBox
+            justifyContent="End"
+            class="sapUiSmallMarginTop">
+
+            <Button
+                text="Submit"
+                type="Emphasized"
+                press="onSubmit"/>
+
+            <Button
+                text="Cancel"
+                press="onCancelWizard"
+                class="sapUiTinyMarginEnd"/>
+
+        </HBox>
+
+    </VBox>
+                </WizardStep>
+
+            </Wizard>
+
+            <!-- ================== -->
+            <!-- CUSTOMER SELECTION DIALOG -->
+            <!-- ================== -->
+            <Dialog
+                id="customerDialog"
+                title="Select Customer"
+                contentWidth="70%"
+                draggable="true"
+                resizable="true">
+
+                <Table
+                    id="customerTable"
+                    mode="SingleSelectLeft"
+                    items="{/Customer}">
+
+                    <columns>
+                        <Column><Text text="ID"/></Column>
+                        <Column><Text text="Name"/></Column>
+                        <Column><Text text="Phone"/></Column>
+                        <Column><Text text="Email"/></Column>
+                        <Column><Text text="Address"/></Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem press="onCustomerRowPress">
+                            <cells>
+                                <Text text="{ID}"/>
+                                <Text text="{name}"/>
+                                <Text text="{phone}"/>
+                                <Text text="{email}"/>
+                                <Text text="{address}"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+
+                </Table>
+
+                <beginButton>
+                    <Button
+                        id="btnProceedCustomer"
+                        text="Proceed"
+                        type="Emphasized"
+                        enabled="false"
+                        press="onProceedCustomer"/>
+                </beginButton>
+
+                <endButton>
+                    <Button text="Cancel" press="onCloseCustomerDialog"/>
+                </endButton>
+
+            </Dialog>
+
+        </content>
+    </Page>
+</mvc:View>
